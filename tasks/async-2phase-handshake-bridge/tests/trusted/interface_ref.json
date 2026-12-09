@@ -1,0 +1,388 @@
+{
+  "top_module": "async_2phase_handshake_bridge",
+  "deliverable_filelist": "rtl/filelist.f",
+  "delay_model": "Async-CDC + Bundled-Data",
+  "clock_domains": {
+    "src_clk": {
+      "clk_port": "src_clk",
+      "rst_port": "src_rst_n",
+      "rst_active_low": true,
+      "width": 1,
+      "default_period_ps": 4000
+    },
+    "dst_clk": {
+      "clk_port": "dst_clk",
+      "rst_port": "dst_rst_n",
+      "rst_active_low": true,
+      "width": 1,
+      "default_period_ps": 5300
+    },
+    "cfg_clk": {
+      "clk_port": "cfg_clk",
+      "rst_port": "cfg_rst_n",
+      "rst_active_low": true,
+      "width": 1,
+      "default_period_ps": 8100
+    }
+  },
+  "parameters": [
+    {
+      "name": "DATA_W",
+      "default": 32,
+      "legal_values": [
+        16,
+        32,
+        64
+      ],
+      "description": "Bit width of forward and backward bundled data payloads"
+    },
+    {
+      "name": "CHAN_CAP",
+      "default": 8,
+      "legal_values": [
+        4,
+        8,
+        16
+      ],
+      "description": "Maximum number of simultaneous in-flight uncompleted beats per direction (power of 2)"
+    }
+  ],
+  "ports": [
+    {
+      "name": "src_clk",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "src_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": true,
+      "is_reset": false,
+      "description": "Source-side bidirectional VALID/READY interface clock (mutually asynchronous to dst_clk and cfg_clk)"
+    },
+    {
+      "name": "src_rst_n",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "src_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": true,
+      "description": "src_clk-domain active-low reset (asynchronous assertion, synchronous release on src_clk rising edge)"
+    },
+    {
+      "name": "dst_clk",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "dst_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": true,
+      "is_reset": false,
+      "description": "Destination-side 2-phase NRZ / 4-phase RZ bundled-data handshake clock (mutually asynchronous to src_clk and cfg_clk)"
+    },
+    {
+      "name": "dst_rst_n",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "dst_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": true,
+      "description": "dst_clk-domain active-low reset (asynchronous assertion, synchronous release on dst_clk rising edge)"
+    },
+    {
+      "name": "cfg_clk",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "cfg_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": true,
+      "is_reset": false,
+      "description": "Protocol mode configuration and bidirectional telemetry clock (mutually asynchronous to src_clk and dst_clk)"
+    },
+    {
+      "name": "cfg_rst_n",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "cfg_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": true,
+      "description": "cfg_clk-domain active-low reset (asynchronous assertion, synchronous release on cfg_clk rising edge)"
+    },
+    {
+      "name": "fwd_in_valid",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "src_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Forward valid input: accepts 1 forward beat on src_clk rising edge when fwd_in_ready is also 1; held 0 while src_rst_n is low"
+    },
+    {
+      "name": "fwd_in_ready",
+      "direction": "output",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "src_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Forward ready output: indicates whether 1 forward beat can be accepted on the current src_clk rising edge; immediately 0 while src_rst_n is low"
+    },
+    {
+      "name": "fwd_in_data",
+      "direction": "input",
+      "width_expr": "DATA_W",
+      "default_width": 32,
+      "domain": "src_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Forward payload data input: sampled only on handshake edges where fwd_in_valid && fwd_in_ready"
+    },
+    {
+      "name": "fwd_in_last",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "src_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Forward packet-last flag input: 1 on a handshake edge marks the final beat of its packet"
+    },
+    {
+      "name": "bwd_out_valid",
+      "direction": "output",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "src_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Backward valid output: delivers 1 backward beat on src_clk rising edge when bwd_out_ready is also 1; immediately 0 while src_rst_n is low"
+    },
+    {
+      "name": "bwd_out_ready",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "src_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Backward ready input: 0 applies backpressure to backward delivery"
+    },
+    {
+      "name": "bwd_out_data",
+      "direction": "output",
+      "width_expr": "DATA_W",
+      "default_width": 32,
+      "domain": "src_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Backward payload data output: valid and held stable while bwd_out_valid == 1 until handshake completion"
+    },
+    {
+      "name": "dst_req",
+      "direction": "output",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "dst_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Forward handshake request output: toggles once per beat in 2-phase mode, asserts high per beat in 4-phase mode; immediately 0 while dst_rst_n is low"
+    },
+    {
+      "name": "dst_ack",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "dst_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Forward handshake acknowledge input: driven by downstream in active mode after observing valid dst_req initiation; held 0 while dst_rst_n is low"
+    },
+    {
+      "name": "dst_data",
+      "direction": "output",
+      "width_expr": "DATA_W",
+      "default_width": 32,
+      "domain": "dst_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Forward bundled data output: updated on the same dst_clk rising edge as dst_req initiation and held stable until the next beat initiation edge"
+    },
+    {
+      "name": "dst_last",
+      "direction": "output",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "dst_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Forward bundled packet-last output: updated and held stable with dst_data; 1 marks the final beat of its packet"
+    },
+    {
+      "name": "rsp_req",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "dst_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Backward handshake request input: driven by upstream in active mode to initiate 1 backward beat; held 0 while dst_rst_n is low"
+    },
+    {
+      "name": "rsp_ack",
+      "direction": "output",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "dst_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Backward handshake acknowledge output: toggles to equal rsp_req in 2-phase mode, asserts high in 4-phase mode; immediately 0 while dst_rst_n is low"
+    },
+    {
+      "name": "rsp_data",
+      "direction": "input",
+      "width_expr": "DATA_W",
+      "default_width": 32,
+      "domain": "dst_clk",
+      "reset_quiet": false,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Backward bundled data input: sampled only on the backward acknowledgment edge and held stable until acknowledged"
+    },
+    {
+      "name": "cfg_4phase_en",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "cfg_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Handshake protocol mode select (quasi-static input): 0 selects 2-phase NRZ transition signaling, 1 selects 4-phase RZ level signaling; switched only while stat_busy == 0; held 0 while cfg_rst_n is low"
+    },
+    {
+      "name": "cfg_stat_clr",
+      "direction": "input",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "cfg_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Synchronous telemetry clear input: when sampled as 1 on cfg_clk rising edge, clears all three saturating counters without disturbing in-flight beats; held 0 while cfg_rst_n is low"
+    },
+    {
+      "name": "stat_busy",
+      "direction": "output",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "cfg_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Global busy status (cfg_clk domain): 1 while forward or backward beats remain in flight, 0 once both directions drain; immediately 0 while cfg_rst_n is low"
+    },
+    {
+      "name": "stat_fwd_busy",
+      "direction": "output",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "cfg_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Forward busy status (cfg_clk domain): 1 while beats accepted on fwd_in have not yet completed on dst; immediately 0 while cfg_rst_n is low"
+    },
+    {
+      "name": "stat_bwd_busy",
+      "direction": "output",
+      "width_expr": "1",
+      "default_width": 1,
+      "domain": "cfg_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Backward busy status (cfg_clk domain): 1 while beats acknowledged on rsp have not yet completed on bwd_out; immediately 0 while cfg_rst_n is low"
+    },
+    {
+      "name": "stat_fwd_beats",
+      "direction": "output",
+      "width_expr": "16",
+      "default_width": 16,
+      "domain": "cfg_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Forward completed-beat 16-bit saturating counter (cfg_clk domain, saturates at 16'hFFFF); immediately 0 while cfg_rst_n is low"
+    },
+    {
+      "name": "stat_fwd_pkts",
+      "direction": "output",
+      "width_expr": "16",
+      "default_width": 16,
+      "domain": "cfg_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Forward completed-packet 16-bit saturating counter (cfg_clk domain, counts completed beats with dst_last == 1, saturates at 16'hFFFF); immediately 0 while cfg_rst_n is low"
+    },
+    {
+      "name": "stat_bwd_beats",
+      "direction": "output",
+      "width_expr": "16",
+      "default_width": 16,
+      "domain": "cfg_clk",
+      "reset_quiet": true,
+      "reset_value": "0",
+      "is_clock": false,
+      "is_reset": false,
+      "description": "Backward completed-beat 16-bit saturating counter (cfg_clk domain, saturates at 16'hFFFF); immediately 0 while cfg_rst_n is low"
+    }
+  ]
+}

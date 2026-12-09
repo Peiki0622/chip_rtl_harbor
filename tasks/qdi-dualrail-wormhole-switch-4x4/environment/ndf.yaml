@@ -1,0 +1,18 @@
+format_version: "0.2"
+project: qdi-dualrail-wormhole-switch-4x4
+roots:
+  - spec/**/*.md
+id_prefixes:
+  - DOC
+  - QDI
+  - T
+  - F
+  - SYN
+  - ENV
+  - VER
+  - Q
+  - DEC
+domains:
+  - core
+policies: {}
+dependencies: {}

@@ -1,0 +1,206 @@
+{
+  "schema_version": "0.1",
+  "top_module": "async_2phase_handshake_bridge",
+  "mode": "multi_clock_cdc",
+  "parameters": {
+    "DATA_W": 32,
+    "CHAN_CAP": 8
+  },
+  "clocks": [
+    {
+      "port": "src_clk",
+      "width": 1,
+      "domain_prefix": "SRC_CLK",
+      "edge": "posedge"
+    },
+    {
+      "port": "dst_clk",
+      "width": 1,
+      "domain_prefix": "DST_CLK",
+      "edge": "posedge"
+    },
+    {
+      "port": "cfg_clk",
+      "width": 1,
+      "domain_prefix": "CFG_CLK",
+      "edge": "posedge"
+    }
+  ],
+  "resets": [
+    {
+      "port": "src_rst_n",
+      "width": 1,
+      "domain_prefix": "SRC_CLK",
+      "active_low": true,
+      "sync_release": true
+    },
+    {
+      "port": "dst_rst_n",
+      "width": 1,
+      "domain_prefix": "DST_CLK",
+      "active_low": true,
+      "sync_release": true
+    },
+    {
+      "port": "cfg_rst_n",
+      "width": 1,
+      "domain_prefix": "CFG_CLK",
+      "active_low": true,
+      "sync_release": true
+    }
+  ],
+  "port_domain_rules": [
+    {
+      "port_prefix": "stat_bwd_beats",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "stat_fwd_beats",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "bwd_out_ready",
+      "domain_prefix": "SRC_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "bwd_out_valid",
+      "domain_prefix": "SRC_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "cfg_4phase_en",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "stat_bwd_busy",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "stat_fwd_busy",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "stat_fwd_pkts",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "bwd_out_data",
+      "domain_prefix": "SRC_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "cfg_stat_clr",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "fwd_in_ready",
+      "domain_prefix": "SRC_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "fwd_in_valid",
+      "domain_prefix": "SRC_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "fwd_in_data",
+      "domain_prefix": "SRC_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "fwd_in_last",
+      "domain_prefix": "SRC_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "cfg_rst_n",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "dst_rst_n",
+      "domain_prefix": "DST_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "src_rst_n",
+      "domain_prefix": "SRC_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "stat_busy",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "dst_data",
+      "domain_prefix": "DST_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "dst_last",
+      "domain_prefix": "DST_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "rsp_data",
+      "domain_prefix": "DST_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "cfg_clk",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "dst_ack",
+      "domain_prefix": "DST_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "dst_clk",
+      "domain_prefix": "DST_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "dst_req",
+      "domain_prefix": "DST_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "rsp_ack",
+      "domain_prefix": "DST_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "rsp_req",
+      "domain_prefix": "DST_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "src_clk",
+      "domain_prefix": "SRC_CLK",
+      "lanes": 1
+    }
+  ],
+  "policy": {
+    "min_sync_stages": 2,
+    "raw_multibit_limit": 8,
+    "enable_formal_gray": true,
+    "enable_formal_stability": true,
+    "enable_formal_pulse": false,
+    "enable_meta_injection": true,
+    "formal_solver": "bitwuzla",
+    "formal_bmc_depth": 18,
+    "formal_timeout_sec": 45,
+    "max_workers": 3
+  }
+}

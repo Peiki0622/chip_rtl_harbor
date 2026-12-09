@@ -1,0 +1,21 @@
+{
+  "revision": "async-2phase-handshake-bridge-golden-sky130hd-v1",
+  "flow_revision": "async-2phase-handshake-bridge-sky130hd-synth-v1",
+  "workload_revision": "async-2phase-handshake-bridge-workload-v1",
+  "metrics": {
+    "area_um2": 42569.5776,
+    "perf_time_ns": 5660.8116,
+    "power_w": 0.0024893761147
+  },
+  "details": {
+    "logical_instances": 3881,
+    "equivalent_nand2_gates": 11341.0,
+    "clock_period_ns": 20.0,
+    "setup_slack_ns": 11.748088,
+    "hold_slack_ns": 0.331124,
+    "effective_period_ns": 8.251912,
+    "perf_phase1_cycles": 344,
+    "perf_phase2_cycles": 342,
+    "perf_cycles": 686.0
+  }
+}

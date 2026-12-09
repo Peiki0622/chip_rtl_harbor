@@ -1,0 +1,20 @@
+{
+  "revision": "qdi-golden-sky130hd-v1",
+  "flow_revision": "qdi-sky130hd-synth-v1",
+  "workload_revision": "qdi-wormhole-perf-v1",
+  "metrics": {
+    "area_um2": 328213.5328,
+    "perf_time_ns": 43864.2929,
+    "power_w": 0.022847814485
+  },
+  "details": {
+    "logical_instances": 52440,
+    "equivalent_nand2_gates": 87439.67,
+    "max_stage_delay_ns": 8.0,
+    "setup_slack_ns": 3.240936,
+    "worst_stage_delay_ns": 4.759064,
+    "perf_phase1_steps": 2501,
+    "perf_phase2_steps": 6716,
+    "perf_steps": 9217.0
+  }
+}

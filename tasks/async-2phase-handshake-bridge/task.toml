@@ -1,0 +1,75 @@
+schema_version = "1.4"
+artifacts = ["/work/rtl"]
+
+[task]
+name = "async-benchmark/async-2phase-handshake-bridge"
+description = "Bidirectional bundled-data asynchronous handshake protocol bridge across three mutually independent clock domains. The src_clk domain provides two independent VALID/READY channels: forward fwd_in_valid/fwd_in_ready/fwd_in_data/fwd_in_last accepts upstream beats, and backward bwd_out_valid/bwd_out_ready/bwd_out_data delivers backward beats. The dst_clk domain provides classic bundled-data asynchronous handshake channels: forward output dst_req/dst_ack/dst_data/dst_last and backward input rsp_req/rsp_ack/rsp_data, statically configurable via cfg_4phase_en between 2-phase NRZ transition signaling (0) and 4-phase RZ return-to-zero level signaling (1). The cfg_clk domain hosts protocol mode configuration, synchronous counter clearing, busy status flags, and 16-bit saturating beat/packet telemetry counters, guaranteeing full-duplex lossless in-order delivery without cross-direction blocking."
+keywords = ["asynchronous", "multi-clock-cdc", "2-phase-nrz", "4-phase-rz", "bundled-data", "handshake-bridge", "full-duplex", "telemetry"]
+
+[metadata]
+task_id = "async-2phase-handshake-bridge"
+task_version = 1
+category = "asynchronous-hardware-design"
+difficulty = "hard"
+language = "en"
+top_module = "async_2phase_handshake_bridge"
+pdk_profile = "sky130hd-post-synth-ppa"
+
+[agent]
+timeout_sec = 7200.0
+
+[environment]
+docker_image = "async-rtl-bench/eda-env:latest"
+workdir = "/work"
+network_mode = "no-network"
+cpus = 3
+memory_mb = 16384
+storage_mb = 16384
+build_timeout_sec = 600.0
+
+[environment.healthcheck]
+command = '''python3 -c '
+from pathlib import Path
+import os, socket, subprocess
+assert os.geteuid() != 0, "healthcheck requires non-root solver user"
+for d in ("/tests", "/solution"):
+    p = Path(d)
+    assert not p.exists() or not any(x.is_file() for x in p.rglob("*")), d
+assert not Path("/var/run/docker.sock").exists()
+subprocess.run(["chmod", "-R", "a-w", "/work/ndf.yaml", "/work/ndf.lock", "/work/spec", "/work/public"], check=True)
+Path("/work/rtl").mkdir(parents=True, exist_ok=True)
+probe = Path("/work/rtl/.delivery-write-probe")
+probe.write_text("ok")
+probe.unlink()
+for host, port in [("1.1.1.1", 443), ("8.8.8.8", 53)]:
+    s = socket.socket()
+    s.settimeout(0.3)
+    try:
+        s.connect((host, port))
+    except OSError:
+        pass
+    else:
+        raise RuntimeError("unexpected network access")
+    finally:
+        s.close()
+print("PUBLIC_DELIVERY_PASS uid=%d" % os.getuid())
+' '''
+retries = 1
+timeout_sec = 60.0
+interval_sec = 1.0
+
+[verifier]
+timeout_sec = 1200.0
+environment_mode = "separate"
+
+[[verifier.collect]]
+command = "if [ -d /logs/artifacts ]; then /usr/bin/find -P /logs/artifacts -mindepth 1 -maxdepth 1 -exec /bin/rm -rf -- {} +; fi"
+timeout_sec = 30
+user = "root"
+
+[verifier.environment]
+workdir = "/tests"
+network_mode = "no-network"
+cpus = 3
+memory_mb = 16384
+storage_mb = 16384

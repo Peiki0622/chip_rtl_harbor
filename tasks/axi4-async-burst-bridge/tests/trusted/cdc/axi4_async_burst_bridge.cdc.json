@@ -1,0 +1,438 @@
+{
+  "schema_version": "0.1",
+  "top_module": "axi4_async_burst_bridge",
+  "mode": "multi_clock_cdc",
+  "parameters": {
+    "ADDR_W": 24,
+    "DATA_W": 32,
+    "ID_W": 3,
+    "FIFO_DEPTH": 8
+  },
+  "clocks": [
+    {
+      "port": "s_clk",
+      "width": 1,
+      "domain_prefix": "S_CLK",
+      "edge": "posedge"
+    },
+    {
+      "port": "m_clk",
+      "width": 1,
+      "domain_prefix": "M_CLK",
+      "edge": "posedge"
+    },
+    {
+      "port": "cfg_clk",
+      "width": 1,
+      "domain_prefix": "CFG_CLK",
+      "edge": "posedge"
+    }
+  ],
+  "resets": [
+    {
+      "port": "s_rst_n",
+      "width": 1,
+      "domain_prefix": "S_CLK",
+      "active_low": true,
+      "sync_release": true
+    },
+    {
+      "port": "m_rst_n",
+      "width": 1,
+      "domain_prefix": "M_CLK",
+      "active_low": true,
+      "sync_release": true
+    },
+    {
+      "port": "cfg_rst_n",
+      "width": 1,
+      "domain_prefix": "CFG_CLK",
+      "active_low": true,
+      "sync_release": true
+    }
+  ],
+  "port_domain_rules": [
+    {
+      "port_prefix": "stat_err_resp_pulse",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "stat_rd_done_pulse",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "stat_wr_done_pulse",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "cfg_quiesce_req",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "stat_quiesced",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "cfg_stat_clr",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "stat_err_cnt",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "stat_rd_cnt",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "stat_wr_cnt",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "cfg_rst_n",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_arburst",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_arready",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_arvalid",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_awburst",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_awready",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_awvalid",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_arburst",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_arready",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_arvalid",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_awburst",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_awready",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_awvalid",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "stat_busy",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_araddr",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_arsize",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_awaddr",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_awsize",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_bready",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_bvalid",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_rready",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_rvalid",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_wready",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_wvalid",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_araddr",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_arsize",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_awaddr",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_awsize",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_bready",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_bvalid",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_rready",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_rvalid",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_wready",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_wvalid",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "cfg_clk",
+      "domain_prefix": "CFG_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_arlen",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_awlen",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_bresp",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_rdata",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_rlast",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_rresp",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_rst_n",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_wdata",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_wlast",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_wstrb",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_arlen",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_awlen",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_bresp",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_rdata",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_rlast",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_rresp",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_rst_n",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_wdata",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_wlast",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_wstrb",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_arid",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_awid",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_arid",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_awid",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_bid",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_clk",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "m_rid",
+      "domain_prefix": "M_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_bid",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_clk",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    },
+    {
+      "port_prefix": "s_rid",
+      "domain_prefix": "S_CLK",
+      "lanes": 1
+    }
+  ],
+  "policy": {
+    "min_sync_stages": 2,
+    "raw_multibit_limit": 8,
+    "enable_formal_gray": true,
+    "enable_formal_stability": true,
+    "enable_formal_pulse": false,
+    "enable_meta_injection": true,
+    "formal_solver": "bitwuzla",
+    "formal_bmc_depth": 18,
+    "formal_timeout_sec": 45,
+    "max_workers": 3
+  }
+}

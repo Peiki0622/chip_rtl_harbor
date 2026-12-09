@@ -1,0 +1,29 @@
+{
+  "revision": "axi4-async-burst-bridge-sky130hd-synth-v1",
+  "workload_revision": "axi4-async-burst-bridge-workload-v1",
+  "top_module": "axi4_async_burst_bridge",
+  "parameters": {
+    "ADDR_W": 24,
+    "DATA_W": 32,
+    "ID_W": 3,
+    "FIFO_DEPTH": 8
+  },
+  "clock_period_ns": 12.0,
+  "abc_target_ps": 10000,
+  "min_effective_period_ns": 1.0,
+  "clock_uncertainty_ns": 0.25,
+  "input_delay_ns": 2.0,
+  "output_delay_ns": 2.0,
+  "output_load_pf": 0.01,
+  "driving_cell": "sky130_fd_sc_hd__buf_2",
+  "signal_activity_per_cycle": 0.1,
+  "signal_high_probability": 0.5,
+  "power_method": "vectorless_fixed_activity",
+  "area_max_equivalent_gates": 250000,
+  "max_threads": 3,
+  "synth_timeout_sec": 360.0,
+  "sta_timeout_sec": 240.0,
+  "perf_sim_timeout_sec": 120.0,
+  "physical_stage": "post_synthesis_sky130hd_pre_placement_repair",
+  "placement_and_routing": false
+}

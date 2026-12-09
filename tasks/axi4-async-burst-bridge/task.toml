@@ -1,0 +1,75 @@
+schema_version = "1.4"
+artifacts = ["/work/rtl"]
+
+[task]
+name = "async-benchmark/axi4-async-burst-bridge"
+description = "面向三个彼此完全独立异步时钟域的可综合 AXI4 全五通道（AW/W/B/AR/R）突发事务桥接器：上游从接口位于 s_clk 域，下游主接口位于 m_clk 域，异步静默排空控制与错误遥测接口位于独立 cfg_clk 域。桥接器逐字段透传 AW 与 AR 地址通道的事务 ID、起始地址、突发长度（4-bit 字段 0..15 对应单笔 1..16 拍）、传输位宽编码与突发类型（支持 FIXED 与 INCR），逐拍透传 W 通道的数据、写选通与末拍标记，并按原事务 ID 与原突发边界回传 B 写响应与 R 读数据、读响应及末拍标记；支持写地址先于写数据、写数据先于写地址或二者同拍到达的任意合法顺序，支持同 ID 严格保序的多笔读写事务并发在途，且写通道（AW/W/B）与读通道（AR/R）相互独立推进、背压逐通道隔离。cfg_clk 域提供电平型静默排空请求 cfg_quiesce_req：请求生效后上游侧在有界周期内停止受理新的写地址与读地址请求，但已受理事务的剩余数据拍与全部在途响应继续无损排空，待全部在途写响应与读尾拍回到上游成交后置位 stat_quiesced，撤销请求后无缝恢复服务。cfg_clk 域同时精确上报每笔写事务完成脉冲 stat_wr_done_pulse、每笔读事务完成脉冲 stat_rd_done_pulse、每笔出现非 OKAY 响应的事务错误脉冲 stat_err_resp_pulse，以及对应的 16-bit 饱和计数器 stat_wr_cnt、stat_rd_cnt、stat_err_cnt（由 cfg_stat_clr 同步优先清零）。三路低有效复位支持异步断言、各自本地时钟同步释放与任意错峰释放。"
+keywords = ["asynchronous", "multi-clock-cdc", "amba", "axi4", "burst-bridge", "quiesce", "telemetry"]
+
+[metadata]
+task_id = "axi4-async-burst-bridge"
+task_version = 1
+category = "asynchronous-hardware-design"
+difficulty = "hard"
+language = "zh-CN"
+top_module = "axi4_async_burst_bridge"
+pdk_profile = "sky130hd-post-synth-ppa"
+
+[agent]
+timeout_sec = 7200.0
+
+[environment]
+docker_image = "async-rtl-bench/eda-env:latest"
+workdir = "/work"
+network_mode = "no-network"
+cpus = 3
+memory_mb = 16384
+storage_mb = 16384
+build_timeout_sec = 600.0
+
+[environment.healthcheck]
+command = '''python3 -c '
+from pathlib import Path
+import os, socket, subprocess
+assert os.geteuid() != 0, "healthcheck requires non-root solver user"
+for d in ("/tests", "/solution"):
+    p = Path(d)
+    assert not p.exists() or not any(x.is_file() for x in p.rglob("*")), d
+assert not Path("/var/run/docker.sock").exists()
+subprocess.run(["chmod", "-R", "a-w", "/work/ndf.yaml", "/work/ndf.lock", "/work/spec", "/work/public"], check=True)
+Path("/work/rtl").mkdir(parents=True, exist_ok=True)
+probe = Path("/work/rtl/.delivery-write-probe")
+probe.write_text("ok")
+probe.unlink()
+for host, port in [("1.1.1.1", 443), ("8.8.8.8", 53)]:
+    s = socket.socket()
+    s.settimeout(0.3)
+    try:
+        s.connect((host, port))
+    except OSError:
+        pass
+    else:
+        raise RuntimeError("unexpected network access")
+    finally:
+        s.close()
+print("PUBLIC_DELIVERY_PASS uid=%d" % os.getuid())
+' '''
+retries = 1
+timeout_sec = 60.0
+interval_sec = 1.0
+
+[verifier]
+timeout_sec = 1200.0
+environment_mode = "separate"
+
+[[verifier.collect]]
+command = "if [ -d /logs/artifacts ]; then /usr/bin/find -P /logs/artifacts -mindepth 1 -maxdepth 1 -exec /bin/rm -rf -- {} +; fi"
+timeout_sec = 30
+user = "root"
+
+[verifier.environment]
+workdir = "/tests"
+network_mode = "no-network"
+cpus = 3
+memory_mb = 16384
+storage_mb = 16384

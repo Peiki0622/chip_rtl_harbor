@@ -1,0 +1,130 @@
+{
+  "cases": [
+    {
+      "name": "default.case_reset_quiet_and_reassert",
+      "target": "default",
+      "func": "case_reset_quiet_and_reassert",
+      "features": ["T01", "T02"]
+    },
+    {
+      "name": "default.case_staggered_release_all_orders",
+      "target": "default",
+      "func": "case_staggered_release_all_orders",
+      "features": ["T01", "T02"]
+    },
+    {
+      "name": "default.case_handshake_and_persistence",
+      "target": "default",
+      "func": "case_handshake_and_persistence",
+      "features": ["T03", "T04", "T06"]
+    },
+    {
+      "name": "default.case_axi_aw_w_ar_r_full",
+      "target": "default",
+      "func": "case_axi_aw_w_ar_r_full",
+      "features": ["F01", "F02", "F03", "F04", "T06"]
+    },
+    {
+      "name": "default.case_aw_w_arrival_orders",
+      "target": "default",
+      "func": "case_aw_w_arrival_orders",
+      "features": ["F05", "F01", "F02"]
+    },
+    {
+      "name": "default.case_same_id_order_and_multi_inflight",
+      "target": "default",
+      "func": "case_same_id_order_and_multi_inflight",
+      "features": ["F06", "F08", "F04"]
+    },
+    {
+      "name": "default.case_rw_channel_isolation",
+      "target": "default",
+      "func": "case_rw_channel_isolation",
+      "features": ["F07", "T06"]
+    },
+    {
+      "name": "default.case_async_freq_sweeps",
+      "target": "default",
+      "func": "case_async_freq_sweeps",
+      "features": ["T05", "T03", "T04", "F01", "F02", "F03", "F04", "F08"]
+    },
+    {
+      "name": "default.case_quiesce_drain_and_resume",
+      "target": "default",
+      "func": "case_quiesce_drain_and_resume",
+      "features": ["F09", "F10", "F11", "F12", "T07"]
+    },
+    {
+      "name": "default.case_telemetry_pulses_and_clear",
+      "target": "default",
+      "func": "case_telemetry_pulses_and_clear",
+      "features": ["T07", "F13", "F14", "F16"]
+    },
+    {
+      "name": "default.case_counter_saturation_16bit",
+      "target": "default",
+      "func": "case_counter_saturation_16bit",
+      "features": ["F15", "F13", "F14", "T07"]
+    },
+    {
+      "name": "wide64_id4.case_axi_aw_w_ar_r_full",
+      "target": "wide64_id4",
+      "func": "case_axi_aw_w_ar_r_full",
+      "features": ["F01", "F02", "F03", "F04", "T06"]
+    },
+    {
+      "name": "wide64_id4.case_same_id_order_and_multi_inflight",
+      "target": "wide64_id4",
+      "func": "case_same_id_order_and_multi_inflight",
+      "features": ["F06", "F08", "F04"]
+    },
+    {
+      "name": "wide64_id4.case_async_freq_sweeps",
+      "target": "wide64_id4",
+      "func": "case_async_freq_sweeps",
+      "features": ["T05", "T03", "T04", "F01", "F02", "F03", "F04", "F08"]
+    },
+    {
+      "name": "wide64_id4.case_quiesce_drain_and_resume",
+      "target": "wide64_id4",
+      "func": "case_quiesce_drain_and_resume",
+      "features": ["F09", "F10", "F11", "F12", "T07"]
+    },
+    {
+      "name": "wide64_id4.case_telemetry_pulses_and_clear",
+      "target": "wide64_id4",
+      "func": "case_telemetry_pulses_and_clear",
+      "features": ["T07", "F13", "F14", "F16"]
+    },
+    {
+      "name": "compact16.case_reset_quiet_and_reassert",
+      "target": "compact16",
+      "func": "case_reset_quiet_and_reassert",
+      "features": ["T01", "T02"]
+    },
+    {
+      "name": "compact16.case_axi_aw_w_ar_r_full",
+      "target": "compact16",
+      "func": "case_axi_aw_w_ar_r_full",
+      "features": ["F01", "F02", "F03", "F04", "T06"]
+    },
+    {
+      "name": "compact16.case_aw_w_arrival_orders",
+      "target": "compact16",
+      "func": "case_aw_w_arrival_orders",
+      "features": ["F05", "F01", "F02"]
+    },
+    {
+      "name": "compact16.case_rw_channel_isolation",
+      "target": "compact16",
+      "func": "case_rw_channel_isolation",
+      "features": ["F07", "T06"]
+    },
+    {
+      "name": "compact16.case_telemetry_pulses_and_clear",
+      "target": "compact16",
+      "func": "case_telemetry_pulses_and_clear",
+      "features": ["T07", "F13", "F14", "F16"]
+    }
+  ]
+}

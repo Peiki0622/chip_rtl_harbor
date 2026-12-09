@@ -1,0 +1,21 @@
+{
+  "revision": "axi4-async-burst-bridge-golden-sky130hd-v1",
+  "flow_revision": "axi4-async-burst-bridge-sky130hd-synth-v1",
+  "workload_revision": "axi4-async-burst-bridge-workload-v1",
+  "metrics": {
+    "area_um2": 93154.3424,
+    "perf_time_ns": 8521.5454,
+    "power_w": 0.0075432062149
+  },
+  "details": {
+    "logical_instances": 9692,
+    "equivalent_nand2_gates": 24817.33,
+    "clock_period_ns": 12.0,
+    "setup_slack_ns": 4.826982,
+    "hold_slack_ns": 0.08121,
+    "effective_period_ns": 7.173018,
+    "perf_phase1_cycles": 597,
+    "perf_phase2_cycles": 591,
+    "perf_cycles": 1188.0
+  }
+}

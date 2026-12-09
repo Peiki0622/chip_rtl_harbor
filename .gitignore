@@ -1,0 +1,23 @@
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local EDA / simulation / formal / PPA temporary outputs
+.runs/
+build/
+logs/
+check_work/
+stage_reports/
+*.vcd
+*.fst
+*.sby.work/
+*.log
+
+# OS / editor noise
+.DS_Store
+._*
+*~
+*.swp
+*.swo

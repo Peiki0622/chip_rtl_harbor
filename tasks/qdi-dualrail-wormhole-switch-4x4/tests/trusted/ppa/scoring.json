@@ -1,0 +1,37 @@
+{
+  "schema": "async-bench-scoring-v1",
+  "revision": "qdi-60-40-ref30-v1",
+  "hard_gates": [
+    "QDI-IFACE-001",
+    "SYN-001",
+    "SYN-002"
+  ],
+  "clause_weights": {
+    "T01": 10.0,
+    "T02": 4.0,
+    "T03": 4.0,
+    "T04": 4.0,
+    "T05": 4.0,
+    "T06": 4.0,
+    "F01": 4.0,
+    "F02": 4.0,
+    "F03": 5.0,
+    "F04": 5.0,
+    "F05": 4.0,
+    "F06": 3.0,
+    "F07": 2.0,
+    "F08": 3.0
+  },
+  "ppa_weights": {
+    "area_um2": 15.0,
+    "perf_time_ns": 15.0,
+    "power_w": 10.0
+  },
+  "reference_fraction": 0.30,
+  "functional_max_points": 60.0,
+  "ppa_max_points": 40.0,
+  "oracle_target_total_points": 72.0,
+  "oracle_expected_reward": 0.72,
+  "units": "total_points divided by 100.0 in [0.0, 1.0]",
+  "ppa_rule": "eligible iff all hard_gates and all 14 functional clauses pass 100% AND post-synthesis SKY130HD STA (<=8.0ns) & area (<=350k nand2 GE) limits pass; each PPA metric scores weight * min(1.0, reference_fraction * ref_val / cand_val)"
+}

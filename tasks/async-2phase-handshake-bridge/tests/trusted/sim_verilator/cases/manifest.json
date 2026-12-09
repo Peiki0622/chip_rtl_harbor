@@ -1,0 +1,70 @@
+{
+  "cases": [
+    {
+      "name": "default.case_reset_and_staggered",
+      "target": "default",
+      "func": "case_reset_and_staggered",
+      "features": ["T01", "T02", "T07"]
+    },
+    {
+      "name": "default.case_2phase_full_duplex",
+      "target": "default",
+      "func": "case_2phase_full_duplex",
+      "features": ["T03", "T04", "T06", "F01", "F02"]
+    },
+    {
+      "name": "default.case_4phase_and_mode_switch",
+      "target": "default",
+      "func": "case_4phase_and_mode_switch",
+      "features": ["T05", "T06", "F01", "F02", "F03"]
+    },
+    {
+      "name": "default.case_duplex_indep_and_cap",
+      "target": "default",
+      "func": "case_duplex_indep_and_cap",
+      "features": ["F04", "F05", "F09"]
+    },
+    {
+      "name": "default.case_audit_stats_and_clr",
+      "target": "default",
+      "func": "case_audit_stats_and_clr",
+      "features": ["T07", "F06", "F07", "F08", "F09"]
+    },
+    {
+      "name": "narrow16_cap4.case_2phase_full_duplex",
+      "target": "narrow16_cap4",
+      "func": "case_2phase_full_duplex",
+      "features": ["T03", "T04", "T06", "F01", "F02"]
+    },
+    {
+      "name": "narrow16_cap4.case_4phase_and_mode_switch",
+      "target": "narrow16_cap4",
+      "func": "case_4phase_and_mode_switch",
+      "features": ["T05", "T06", "F01", "F02", "F03"]
+    },
+    {
+      "name": "narrow16_cap4.case_duplex_indep_and_cap",
+      "target": "narrow16_cap4",
+      "func": "case_duplex_indep_and_cap",
+      "features": ["F04", "F05", "F09"]
+    },
+    {
+      "name": "wide64_cap16.case_2phase_full_duplex",
+      "target": "wide64_cap16",
+      "func": "case_2phase_full_duplex",
+      "features": ["T03", "T04", "T06", "F01", "F02"]
+    },
+    {
+      "name": "wide64_cap16.case_duplex_indep_and_cap",
+      "target": "wide64_cap16",
+      "func": "case_duplex_indep_and_cap",
+      "features": ["F04", "F05", "F09"]
+    },
+    {
+      "name": "wide64_cap16.case_audit_stats_and_clr",
+      "target": "wide64_cap16",
+      "func": "case_audit_stats_and_clr",
+      "features": ["T07", "F06", "F07", "F08", "F09"]
+    }
+  ]
+}

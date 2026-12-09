@@ -1,0 +1,123 @@
+{
+  "top_module": "qdi_wormhole_switch_4x4",
+  "delay_model": "QDI",
+  "handshake_protocol": "4-phase-rz-dual-rail-push",
+  "deliverable_filelist": "rtl/filelist.f",
+  "lane_count": {
+    "upstream_inputs": 4,
+    "downstream_outputs": 4,
+    "error_audit_outputs": 1
+  },
+  "dual_rail_encoding": {
+    "2'b00": "Spacer (NULL)",
+    "2'b01": "Logic 0 (t=0, f=1)",
+    "2'b10": "Logic 1 (t=1, f=0)",
+    "2'b11": "Illegal codeword (forbidden)"
+  },
+  "slice_indexing": "[k*W +: W] for lane k in 0..3",
+  "flit_layouts": {
+    "s_flit": {
+      "logical_width_expr": "DATA_W + 8",
+      "default_logical_width": 16,
+      "fields": [
+        { "name": "sop", "msb_expr": "DATA_W + 7", "lsb_expr": "DATA_W + 7", "width": 1 },
+        { "name": "eop", "msb_expr": "DATA_W + 6", "lsb_expr": "DATA_W + 6", "width": 1 },
+        { "name": "dst", "msb_expr": "DATA_W + 5", "lsb_expr": "DATA_W + 4", "width": 2 },
+        { "name": "ttl", "msb_expr": "DATA_W + 3", "lsb_expr": "DATA_W", "width": 4 },
+        { "name": "data", "msb_expr": "DATA_W - 1", "lsb_expr": "0", "width_expr": "DATA_W" }
+      ]
+    },
+    "m_flit": {
+      "logical_width_expr": "DATA_W + 9",
+      "default_logical_width": 17,
+      "fields": [
+        { "name": "crc_ok", "msb_expr": "DATA_W + 8", "lsb_expr": "DATA_W + 8", "width": 1 },
+        { "name": "sop", "msb_expr": "DATA_W + 7", "lsb_expr": "DATA_W + 7", "width": 1 },
+        { "name": "eop", "msb_expr": "DATA_W + 6", "lsb_expr": "DATA_W + 6", "width": 1 },
+        { "name": "dst", "msb_expr": "DATA_W + 5", "lsb_expr": "DATA_W + 4", "width": 2 },
+        { "name": "ttl", "msb_expr": "DATA_W + 3", "lsb_expr": "DATA_W", "width": 4 },
+        { "name": "data", "msb_expr": "DATA_W - 1", "lsb_expr": "0", "width_expr": "DATA_W" }
+      ]
+    },
+    "err_flit": {
+      "logical_width": 10,
+      "fields": [
+        { "name": "src_port", "msb": 9, "lsb": 8, "width": 2 },
+        { "name": "orig_dst", "msb": 7, "lsb": 6, "width": 2 },
+        { "name": "err_flags", "msb": 5, "lsb": 4, "width": 2 },
+        { "name": "flit_cnt_m1", "msb": 3, "lsb": 0, "width": 4 }
+      ]
+    }
+  },
+  "parameters": [
+    {
+      "name": "DATA_W",
+      "default": 8,
+      "legal_values": [
+        8,
+        16
+      ]
+    },
+    {
+      "name": "PORT_EN_MASK",
+      "default": "4'b1111",
+      "legal_range": "4'h0..4'hF"
+    }
+  ],
+  "ports": [
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "default_width": 1
+    },
+    {
+      "name": "s_flit_t",
+      "direction": "input",
+      "width_expr": "4 * (DATA_W + 8)",
+      "default_width": 64
+    },
+    {
+      "name": "s_flit_f",
+      "direction": "input",
+      "width_expr": "4 * (DATA_W + 8)",
+      "default_width": 64
+    },
+    {
+      "name": "s_ack",
+      "direction": "output",
+      "default_width": 4
+    },
+    {
+      "name": "m_flit_t",
+      "direction": "output",
+      "width_expr": "4 * (DATA_W + 9)",
+      "default_width": 68
+    },
+    {
+      "name": "m_flit_f",
+      "direction": "output",
+      "width_expr": "4 * (DATA_W + 9)",
+      "default_width": 68
+    },
+    {
+      "name": "m_ack",
+      "direction": "input",
+      "default_width": 4
+    },
+    {
+      "name": "err_flit_t",
+      "direction": "output",
+      "default_width": 10
+    },
+    {
+      "name": "err_flit_f",
+      "direction": "output",
+      "default_width": 10
+    },
+    {
+      "name": "err_ack",
+      "direction": "input",
+      "default_width": 1
+    }
+  ]
+}

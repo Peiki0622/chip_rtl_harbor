@@ -1,0 +1,72 @@
+{
+  "schema": "async-bench-scoring-v2",
+  "revision": "axi4-async-burst-bridge-60-40-ref30-rl-v2",
+  "hard_gates": [
+    "IFACE-001",
+    "SYN-001",
+    "SYN-002"
+  ],
+  "clause_weights": {
+    "T01": 3.0,
+    "T02": 3.0,
+    "T03": 3.0,
+    "T04": 3.0,
+    "T05": 3.0,
+    "T06": 3.0,
+    "T07": 2.0,
+    "F01": 4.0,
+    "F02": 4.0,
+    "F03": 3.0,
+    "F04": 3.0,
+    "F05": 2.0,
+    "F06": 3.0,
+    "F07": 3.0,
+    "F08": 2.0,
+    "F09": 3.0,
+    "F10": 2.0,
+    "F11": 2.0,
+    "F12": 1.0,
+    "F13": 2.0,
+    "F14": 2.0,
+    "F15": 2.0,
+    "F16": 2.0
+  },
+  "cdc_safety_coupling": {
+    "floor_fraction": 0.5,
+    "decay_lambda": 0.25,
+    "severe_weight": 3.0,
+    "medium_weight": 1.5,
+    "formal_fail_weight": 3.0,
+    "severe_rules": [
+      "CDC-001",
+      "CDC-002",
+      "CDC-004",
+      "CDC-005",
+      "CDC-006",
+      "CDC-008",
+      "CDC-009",
+      "CDC-010",
+      "CDC-BBX"
+    ],
+    "medium_rules": [
+      "CDC-003",
+      "RDC-001",
+      "RDC-002",
+      "RDC-003",
+      "RDC-004"
+    ]
+  },
+  "ppa_weights": {
+    "area_um2": 15.0,
+    "perf_time_ns": 15.0,
+    "power_w": 10.0
+  },
+  "reference_fraction": 0.3,
+  "functional_max_points": 60.0,
+  "ppa_max_points": 40.0,
+  "oracle_target_total_points": 72.0,
+  "oracle_expected_reward": 0.72,
+  "units": "total_points divided by 100.0 in [0.0, 1.0]",
+  "base_rule": "hard gates (`env` + `check`) must pass; base_points = raw_functional_points * (floor_fraction + (1 - floor_fraction) * cdc_safety_ratio), where cdc_safety_ratio = 1.0 iff CDC/RDC and CDC formal checks pass with 0 violations, else exp(-decay_lambda * W)",
+  "ppa_rule": "eligible iff hard_gates, CDC/RDC + formal checks, and all 23 functional clauses pass 100% AND post-synthesis SKY130HD STA & area limits pass; each PPA metric scores weight * min(1.0, reference_fraction * ref_val / cand_val)"
+}

@@ -1,0 +1,5 @@
+qdi_primitives.sv
+qdi_crc8_smbus.sv
+qdi_input_engine.sv
+qdi_arb_output.sv
+qdi_wormhole_switch_4x4.sv

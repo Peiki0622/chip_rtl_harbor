@@ -1,0 +1,75 @@
+schema_version = "1.4"
+artifacts = ["/work/rtl"]
+
+[task]
+name = "async-benchmark/qdi-dualrail-wormhole-switch-4x4"
+description = "Clockless 4-phase 1-of-2 dual-rail QDI 4x4 wormhole packet switch with fair equal-share arbitration, header TTL decrement, payload CRC-8 verification, dropped-packet audit channel, and post-synthesis SKY130HD PPA scoring"
+keywords = ["systemverilog", "asynchronous", "qdi", "dual-rail", "4-phase-handshake", "wormhole-switch", "crc8", "ppa"]
+
+[metadata]
+task_id = "qdi-dualrail-wormhole-switch-4x4"
+task_version = 1
+category = "asynchronous-hardware-design"
+difficulty = "hard"
+language = "en"
+top_module = "qdi_wormhole_switch_4x4"
+pdk_profile = "sky130hd-post-synth-ppa"
+
+[agent]
+timeout_sec = 7200.0
+
+[environment]
+docker_image = "async-rtl-bench/eda-env:latest"
+workdir = "/work"
+network_mode = "no-network"
+cpus = 3
+memory_mb = 16384
+storage_mb = 16384
+build_timeout_sec = 600.0
+
+[environment.healthcheck]
+command = '''python3 -c '
+from pathlib import Path
+import os, socket, subprocess
+assert os.geteuid() != 0, "healthcheck requires non-root solver user"
+for d in ("/tests", "/solution"):
+    p = Path(d)
+    assert not p.exists() or not any(x.is_file() for x in p.rglob("*")), d
+assert not Path("/var/run/docker.sock").exists()
+subprocess.run(["chmod", "-R", "a-w", "/work/ndf.yaml", "/work/ndf.lock", "/work/spec", "/work/public"], check=True)
+Path("/work/rtl").mkdir(parents=True, exist_ok=True)
+probe = Path("/work/rtl/.delivery-write-probe")
+probe.write_text("ok")
+probe.unlink()
+for host, port in [("1.1.1.1", 443), ("8.8.8.8", 53)]:
+    s = socket.socket()
+    s.settimeout(0.3)
+    try:
+        s.connect((host, port))
+    except OSError:
+        pass
+    else:
+        raise RuntimeError("unexpected network access")
+    finally:
+        s.close()
+print("PUBLIC_DELIVERY_PASS uid=%d" % os.getuid())
+' '''
+retries = 1
+timeout_sec = 60.0
+interval_sec = 1.0
+
+[verifier]
+timeout_sec = 1200.0
+environment_mode = "separate"
+
+[[verifier.collect]]
+command = "if [ -d /logs/artifacts ]; then /usr/bin/find -P /logs/artifacts -mindepth 1 -maxdepth 1 -exec /bin/rm -rf -- {} +; fi"
+timeout_sec = 30
+user = "root"
+
+[verifier.environment]
+workdir = "/tests"
+network_mode = "no-network"
+cpus = 3
+memory_mb = 16384
+storage_mb = 16384
