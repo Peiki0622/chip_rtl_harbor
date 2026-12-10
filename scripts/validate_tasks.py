@@ -1,30 +1,28 @@
 #!/usr/bin/env python3
-"""Pre-delivery validator & optional live NOP/Oracle runner for Async RTL Benchmark tasks.
+"""Unified pre-delivery validator for Chip Harbor Benchmark tasks (Digital RTL & Analog IC).
 
-Requires only the Python 3.10+ standard library (automatically runs `ndf check` if the
-`ndf` CLI is available on `PATH`).
+Requires only the Python 3.10+ standard library (automatically runs `ndf check` on Digital
+RTL tasks if the `ndf` CLI is available on `PATH`).
 
-Checks:
-1. Harbor 1.4 package layout & strict public/private isolation:
-   - Required files (`task.toml`, `instruction.md`, `environment/`, `solution/`, `tests/`).
-   - No `Dockerfile` or `docker-compose.yaml` inside `environment/` or `tests/`.
-   - No symlinks, no precompiled ELF/Mach-O/PE binaries, no `.sv`/`.v` solution leaks in `environment/rtl/`.
+Supported task profiles under `tasks/<task-id>/`:
+1. Digital RTL (`environment/ndf.yaml`, Harbor 1.4 + NDF 0.2):
+   - Prebuilt multi-arch EDA image (`docker/Dockerfile`), no per-task `Dockerfile` in `environment/` or `tests/`.
    - `environment/public/interface.{sv,json}` byte-identical to `tests/trusted/interface_ref.{sv,json}`.
-2. `task.toml` contract:
-   - `schema_version = "1.4"`, `artifacts = ["/work/rtl"]`, `no-network`, `environment_mode = "separate"`.
-3. NDF 0.2 specification completeness, line budgets, and anti-leak rules:
-   - Line budgets (`timing.md <= 75`, `functions.md <= 95`, `constraints.md <= 55`,
-     `intent.md <= 75 + N_ports + N_params`).
-   - 1:1 clause coverage between `spec/{timing,functions}.md` (`{#Txx}`, `{#Fxx}`) and
-     `tests/trusted/ppa/scoring.json` `clause_weights`.
-   - Zero verifier/EDA internal leakage in public `environment/spec/*.md`.
-   - `ndf check --root environment` (when `ndf` binary is available).
-4. Scoring & PPA calibration invariants (`scoring.json` + `reference.json`):
-   - `sum(clause_weights) == 60.0`, `sum(ppa_weights) == 40.0`, `reference_fraction == 0.30`,
-     `oracle_expected_reward == 0.72`.
-5. Optional `--run-verifier`:
-   - Stages isolated workspaces (`<= 3` CPU cores) and executes `tests/test.sh` on `NOP`
-     (expects `reward == 0.0`) and `Oracle` (`solution/solve.sh`, expects `reward == 0.72`).
+   - Empty starter `environment/rtl/` (only `filelist.f`), golden RTL in `solution/rtl/`.
+   - NDF 0.2 line budgets, 1:1 `Txx`/`Fxx` clause weights (`60 + 40 = 100`), `ndf check`, anti-leak scan.
+   - Optional `--run-verifier` runs isolated `NOP` (`0.0`) + `Oracle` (`~0.72`) via `tests/test.sh` (`<= 3` cores).
+2. Analog / Mixed-Signal IC (`environment/starter/`, Harbor 1.3 + SPICE/Xyce/VACASK/ngspice):
+   - Digest-pinned (`@sha256:...`) `environment/Dockerfile` and `tests/Dockerfile`.
+   - `task.toml` (`schema_version = "1.3"`, `artifacts = ["/app/circuit.spi" | "/app/circuit.sim"]`,
+     `workdir = "/app"`, `no-network`, `environment_mode = "separate"`, `agent` user).
+   - `environment/starter/spec/README.md`, non-leaking starter netlist vs `solution/circuit.{spi,sim}`.
+   - `tests/verify.py`, `tests/test.sh` uniform grading-budget guard, `tests/benches/`, `tests/mutants/` (`>= 5`),
+     `tests/alts/` (`>= 1`), and Python syntax compilation check.
+
+Common rules enforced on every task:
+- No symbolic links anywhere inside `tasks/<task-id>/`.
+- No precompiled executable/library binaries (`ELF`, `Mach-O`, `PE`) inside `tasks/<task-id>/`.
+- Executable `solution/solve.sh` and `tests/test.sh`.
 """
 from __future__ import annotations
 
@@ -46,7 +44,7 @@ try:
 except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
     tomllib = None
 
-REQUIRED_FILES = (
+RTL_REQUIRED_FILES = (
     "task.toml",
     "instruction.md",
     "environment/ndf.yaml",
@@ -68,7 +66,7 @@ REQUIRED_FILES = (
     "tests/trusted/ppa/reference.json",
 )
 
-FORBIDDEN_CONTAINER_FILES = (
+RTL_FORBIDDEN_CONTAINER_FILES = (
     "environment/Dockerfile",
     "environment/docker-compose.yaml",
     "environment/docker-compose.yml",
@@ -87,6 +85,17 @@ PUBLIC_SPEC_FORBIDDEN_PATTERNS = (
     r"\bOpenSTA\b",
     r"\biverilog\b",
     r"\$dlatch\b",
+)
+
+ANALOG_REQUIRED_FILES = (
+    "task.toml",
+    "instruction.md",
+    "environment/Dockerfile",
+    "environment/starter/spec/README.md",
+    "solution/solve.sh",
+    "tests/Dockerfile",
+    "tests/test.sh",
+    "tests/verify.py",
 )
 
 
@@ -144,20 +153,17 @@ def find_ndf_cli() -> Path | None:
     return Path(hit) if hit else None
 
 
-def validate_task_static(task_dir: Path) -> list[str]:
+def detect_task_kind(task_dir: Path) -> str:
+    if (task_dir / "environment/ndf.yaml").is_file():
+        return "digital-rtl"
+    if (task_dir / "environment/starter").is_dir():
+        return "analog-ic"
+    return "unknown"
+
+
+def validate_common_filesystem(task_dir: Path) -> list[str]:
     name = task_dir.name
     errors: list[str] = []
-
-    for rel in REQUIRED_FILES:
-        if not (task_dir / rel).is_file():
-            errors.append(fail(name, f"missing required file: {rel}"))
-    if errors:
-        return errors
-
-    for rel in FORBIDDEN_CONTAINER_FILES:
-        if (task_dir / rel).exists():
-            errors.append(fail(name, f"forbidden file under Harbor prebuilt-image rule: {rel}"))
-
     for p in task_dir.rglob("*"):
         if p.is_symlink():
             errors.append(fail(name, f"symbolic link forbidden in task package: {p.relative_to(task_dir)}"))
@@ -171,18 +177,39 @@ def validate_task_static(task_dir: Path) -> list[str]:
                         f"precompiled binary forbidden in task package (install open-source tool in container/PATH): {p.relative_to(task_dir)}",
                     )
                 )
-
+            elif p.suffix == ".py":
+                try:
+                    compile(p.read_bytes(), str(p), "exec")
+                except SyntaxError as exc:
+                    errors.append(fail(name, f"Python syntax error in {p.relative_to(task_dir)}:{exc.lineno}: {exc.msg}"))
     for sh_rel in ("solution/solve.sh", "tests/test.sh"):
-        if not os.access(task_dir / sh_rel, os.X_OK):
+        sh_p = task_dir / sh_rel
+        if sh_p.is_file() and not os.access(sh_p, os.X_OK):
             errors.append(fail(name, f"{sh_rel} must be executable (chmod +x)"))
+    return errors
 
-    # Ensure either CDC stage (`tests/trusted/cdc`) or clockless QDI stage (`tests/trusted/async_xray`) exists
+
+def validate_rtl_task_static(task_dir: Path) -> list[str]:
+    name = task_dir.name
+    errors: list[str] = []
+
+    for rel in RTL_REQUIRED_FILES:
+        if not (task_dir / rel).is_file():
+            errors.append(fail(name, f"missing required file: {rel}"))
+    if errors:
+        return errors
+
+    errors.extend(validate_common_filesystem(task_dir))
+
+    for rel in RTL_FORBIDDEN_CONTAINER_FILES:
+        if (task_dir / rel).exists():
+            errors.append(fail(name, f"forbidden file under Harbor prebuilt-image rule: {rel}"))
+
     has_cdc = (task_dir / "tests/trusted/cdc/run_cdc.py").is_file()
     has_xray = (task_dir / "tests/trusted/async_xray/run_async_xray.py").is_file()
     if not (has_cdc or has_xray):
         errors.append(fail(name, "tests/trusted/ must implement either `cdc/run_cdc.py` or `async_xray/run_async_xray.py`"))
 
-    # Public vs sealed interface parity & empty starter RTL check
     for ext in ("sv", "json"):
         pub = (task_dir / f"environment/public/interface.{ext}").read_bytes()
         ref = (task_dir / f"tests/trusted/interface_ref.{ext}").read_bytes()
@@ -203,7 +230,6 @@ def validate_task_static(task_dir: Path) -> list[str]:
     if not sol_rtl_files:
         errors.append(fail(name, "solution/rtl/ contains no .sv/.v golden design files"))
 
-    # Check task.toml
     toml_data = parse_toml((task_dir / "task.toml").read_text(encoding="utf-8"))
     if toml_data.get("schema_version") != "1.4":
         errors.append(fail(name, f"task.toml schema_version must be '1.4', got {toml_data.get('schema_version')!r}"))
@@ -223,7 +249,6 @@ def validate_task_static(task_dir: Path) -> list[str]:
     if "docker_image" in ver_env:
         errors.append(fail(name, "verifier.environment must not repeat docker_image"))
 
-    # Check NDF spec line budgets, clause IDs, and anti-leakage
     iface_meta = json.loads((task_dir / "environment/public/interface.json").read_text(encoding="utf-8"))
     n_ports = len(iface_meta.get("ports", []))
     n_params = len(iface_meta.get("parameters", []))
@@ -246,7 +271,6 @@ def validate_task_static(task_dir: Path) -> list[str]:
             if m:
                 errors.append(fail(name, f"spec/{fname} leaks forbidden verifier/tool token: {m.group(0)!r}"))
 
-    # Optional `ndf check --root environment`
     ndf_bin = find_ndf_cli()
     if ndf_bin is not None:
         proc = subprocess.run(
@@ -265,7 +289,6 @@ def validate_task_static(task_dir: Path) -> list[str]:
             except json.JSONDecodeError:
                 errors.append(fail(name, f"invalid JSON from `ndf check`: {proc.stdout[:200]}"))
 
-    # Check scoring.json & reference.json invariants
     scoring = json.loads((task_dir / "tests/trusted/ppa/scoring.json").read_text(encoding="utf-8"))
     ref_doc = json.loads((task_dir / "tests/trusted/ppa/reference.json").read_text(encoding="utf-8"))
 
@@ -304,9 +327,103 @@ def validate_task_static(task_dir: Path) -> list[str]:
     return errors
 
 
-def run_live_verifier_check(task_dir: Path) -> list[str]:
-    """Run NOP (expected reward 0.0) and Oracle (expected reward 0.72) via tests/test.sh (<= 3 cores)."""
+def validate_analog_task_static(task_dir: Path) -> list[str]:
     name = task_dir.name
+    errors: list[str] = []
+
+    for rel in ANALOG_REQUIRED_FILES:
+        if not (task_dir / rel).is_file():
+            errors.append(fail(name, f"missing required analog file: {rel}"))
+    if errors:
+        return errors
+
+    errors.extend(validate_common_filesystem(task_dir))
+
+    toml_data = parse_toml((task_dir / "task.toml").read_text(encoding="utf-8"))
+    if toml_data.get("schema_version") != "1.3":
+        errors.append(fail(name, f"analog task.toml schema_version must be '1.3', got {toml_data.get('schema_version')!r}"))
+
+    artifacts = toml_data.get("artifacts")
+    if artifacts not in (["/app/circuit.spi"], ["/app/circuit.sim"]):
+        errors.append(fail(name, f"analog task.toml artifacts must be ['/app/circuit.spi'] or ['/app/circuit.sim'], got {artifacts!r}"))
+        art_name = "circuit.spi"
+    else:
+        art_name = Path(artifacts[0]).name
+
+    agent_cfg = toml_data.get("agent", {})
+    if agent_cfg.get("user") != "agent":
+        errors.append(fail(name, f"analog task.toml [agent].user must be 'agent', got {agent_cfg.get('user')!r}"))
+
+    env_cfg = toml_data.get("environment", {})
+    if env_cfg.get("workdir") != "/app" or env_cfg.get("network_mode") != "no-network":
+        errors.append(fail(name, "analog [environment] must set workdir='/app' and network_mode='no-network'"))
+
+    ver_cfg = toml_data.get("verifier", {})
+    if ver_cfg.get("environment_mode") != "separate":
+        errors.append(fail(name, "analog [verifier].environment_mode must be 'separate'"))
+    ver_env = ver_cfg.get("environment", {})
+    if ver_env.get("network_mode") != "no-network":
+        errors.append(fail(name, "analog [verifier.environment].network_mode must be 'no-network'"))
+
+    for df_rel in ("environment/Dockerfile", "tests/Dockerfile"):
+        df_txt = (task_dir / df_rel).read_text(encoding="utf-8")
+        from_lines = [ln.strip() for ln in df_txt.splitlines() if ln.strip().upper().startswith("FROM ")]
+        if not from_lines or not all("@sha256:" in ln for ln in from_lines):
+            errors.append(fail(name, f"{df_rel} must pin FROM image by immutable @sha256 digest"))
+
+    starter_ckt = task_dir / "environment/starter" / art_name
+    sol_ckt = task_dir / "solution" / art_name
+    if not starter_ckt.is_file():
+        errors.append(fail(name, f"missing starter netlist: environment/starter/{art_name}"))
+    if not sol_ckt.is_file():
+        errors.append(fail(name, f"missing reference netlist: solution/{art_name}"))
+    if starter_ckt.is_file() and sol_ckt.is_file() and starter_ckt.read_bytes() == sol_ckt.read_bytes():
+        errors.append(fail(name, f"environment/starter/{art_name} must not leak identical reference solution"))
+
+    test_sh_txt = (task_dir / "tests/test.sh").read_text(encoding="utf-8")
+    if "ADB_GRADING_BUDGET_ACTIVE" not in test_sh_txt:
+        errors.append(fail(name, "tests/test.sh missing uniform ADB_GRADING_BUDGET_ACTIVE grading-budget guard"))
+
+    benches = [p for p in (task_dir / "tests/benches").glob("*") if p.is_file()] if (task_dir / "tests/benches").is_dir() else []
+    if not benches:
+        errors.append(fail(name, "tests/benches/ must contain at least 1 hidden testbench"))
+
+    netlist_exts = {".spi", ".sim", ".cir"}
+    mutants = (
+        [p for p in (task_dir / "tests/mutants").iterdir() if p.is_file() and p.suffix in netlist_exts]
+        if (task_dir / "tests/mutants").is_dir()
+        else []
+    )
+    if len(mutants) < 5:
+        errors.append(fail(name, f"tests/mutants/ must contain >= 5 mutant netlists, got {len(mutants)}"))
+
+    alts = (
+        [p for p in (task_dir / "tests/alts").iterdir() if p.is_file() and p.suffix in netlist_exts]
+        if (task_dir / "tests/alts").is_dir()
+        else []
+    )
+    if len(alts) < 1:
+        errors.append(fail(name, "tests/alts/ must contain >= 1 alternative topology netlist"))
+
+    return errors
+
+
+def validate_task_static(task_dir: Path) -> tuple[str, list[str]]:
+    kind = detect_task_kind(task_dir)
+    if kind == "digital-rtl":
+        return kind, validate_rtl_task_static(task_dir)
+    if kind == "analog-ic":
+        return kind, validate_analog_task_static(task_dir)
+    return kind, [fail(task_dir.name, "unrecognized task layout (expected `environment/ndf.yaml` or `environment/starter/`)")]
+
+
+def run_live_verifier_check(task_dir: Path, kind: str) -> list[str]:
+    """Run NOP (expected reward 0.0) and Oracle (expected reward 0.72) via tests/test.sh (<= 3 cores) on RTL tasks."""
+    name = task_dir.name
+    if kind == "analog-ic":
+        print(f"  [LIVE-SKIP] {name}: analog task executes inside its digest-pinned simulator container (`harbor run --agent oracle/nop --path tasks/{name}`)")
+        return []
+
     errors: list[str] = []
     for mode, exp_reward in (("nop", 0.0), ("oracle", 0.72)):
         with tempfile.TemporaryDirectory(prefix=f"async-validate-{name}-{mode}-") as td:
@@ -348,7 +465,6 @@ def run_live_verifier_check(task_dir: Path) -> list[str]:
                 if reward != 0.0 or grade.get("score", {}).get("hard_gates_passed", True):
                     errors.append(fail(name, f"live NOP expected reward=0.0 & hard-gate fail, got reward={reward}"))
             else:
-                # Allow slight STA/timing variance across host tool versions while requiring 60/60 functional & PPA eligibility
                 sc = grade.get("score", {})
                 if not (
                     sc.get("hard_gates_passed") is True
@@ -365,7 +481,7 @@ def run_live_verifier_check(task_dir: Path) -> list[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Validate Async RTL Benchmark Harbor 1.4 + NDF 0.2 tasks.")
+    ap = argparse.ArgumentParser(description="Validate Chip Harbor Benchmark tasks (Digital RTL & Analog IC).")
     ap.add_argument(
         "--tasks-dir",
         type=Path,
@@ -376,7 +492,7 @@ def main() -> int:
     ap.add_argument(
         "--run-verifier",
         action="store_true",
-        help="Also run live end-to-end NOP and Oracle checks via tests/test.sh (requires local EDA tools)",
+        help="Also run live end-to-end NOP and Oracle checks via tests/test.sh on Digital RTL tasks",
     )
     args = ap.parse_args()
 
@@ -386,17 +502,17 @@ def main() -> int:
         return 1
 
     ndf_bin = find_ndf_cli()
-    print(f"NDF compiler check: {'enabled (' + str(ndf_bin) + ')' if ndf_bin else 'skipped (ndf CLI not found)'}")
+    print(f"NDF compiler check (for Digital RTL tasks): {'enabled (' + str(ndf_bin) + ')' if ndf_bin else 'skipped (ndf CLI not found)'}")
 
     all_errors: list[str] = []
     for td in targets:
-        errs = validate_task_static(td)
+        kind, errs = validate_task_static(td)
         if not errs and args.run_verifier:
-            errs.extend(run_live_verifier_check(td))
+            errs.extend(run_live_verifier_check(td, kind))
         if errs:
             all_errors.extend(errs)
         else:
-            print(f"[PASS] {td.name}")
+            print(f"[PASS] {td.name} ({kind})")
 
     if all_errors:
         for e in all_errors:
