@@ -1,0 +1,21 @@
+{
+  "chosen_architecture": "uarch_dual_wrap_unmasked_unreset_tag_xprop_bug",
+  "storage_complexity_order": "RAW_ENTRIES * (1 + IDX_W + 2) + 4 * (IDX_W + 2)",
+  "estimated_core_flops_s12": 79,
+  "estimated_core_flops_s20": 155,
+  "estimated_comb_gates_s20_range": [
+    650,
+    1350
+  ],
+  "reused_common_modules": [
+    "uarch_dffr"
+  ],
+  "clock_gating_and_power_strategy": "per_slot_uarch_dffr_write_enable",
+  "age_encoding_and_ring_stepping_policy": "2bit_wrap_parallel_jump01",
+  "commit_and_sweep_bypass_policy": "same_cycle_commit_and_sweep_bypass",
+  "drain_and_branch_rollback_policy": "closed_arc_drain_and_branch_rollback",
+  "identified_combinational_loop_hazards": [
+    "st_alloc_can_accept_o -> st_fire_grant_o -> st_fire_grant_i"
+  ],
+  "predicted_critical_path": "drain_ptr_q -> slot sweep -> first-one slot allocator"
+}

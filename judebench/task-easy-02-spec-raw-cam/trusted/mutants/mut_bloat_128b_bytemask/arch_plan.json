@@ -1,0 +1,20 @@
+{
+  "chosen_architecture": "brute_force_128bit_dual_cacheline_bytemask_cam_with_late_first_serial_scan",
+  "storage_complexity_order": "135 * RAW_ENTRIES + 11 flops (c12=1631, c24=3251)",
+  "estimated_core_flops_c12": 1631,
+  "estimated_core_flops_c24": 3251,
+  "estimated_comb_gates_c24_range": [
+    18000,
+    36000
+  ],
+  "reused_common_modules": [],
+  "clock_gating_and_power_strategy": "monolithic async-reset always_ff 128-bit byte-mask register array without shared uarch_dff or fine-grained LPT PC clock-gating",
+  "cross_cacheline_and_page_split2_policy": "128-bit dual-cacheline byte-presence bitmap per slot aligned via base_line delta (-1, 0, +1) and conservative PA wildcard on st_page_split2_i & ~st_tlb_hit_i",
+  "dual_load_allocation_and_lpt_policy": "same-cycle clear_mask_i reuse with first/last free scan and st0 > st1 serial first-hit LPT PC selection",
+  "fast_slow_late_tlb_split_policy": "couples late 0.45ns TLB PA and older_mask ahead of per-slot 128-bit store mask shifting and serial ripple arbitration",
+  "identified_combinational_loop_hazards": [
+    "ld0/1_accept_o -> parent ld_fire_grant_o -> ld_fire_grant_i combinational feedback loop avoided",
+    "parent unreset uarch_dff raw_pa_flat_i / raw_pc_flat_i masked with valid_q for 4-state X-isolation"
+  ],
+  "predicted_critical_path": "late 0.45ns st0_pa_page_i / st0_older_mask_i -> per-slot 128-bit store barrel shift & 128-way AND-OR -> 24-stage serial hit counter ripple -> lpt_pc_a3_q"
+}

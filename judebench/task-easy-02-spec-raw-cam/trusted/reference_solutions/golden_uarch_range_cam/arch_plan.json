@@ -1,0 +1,23 @@
+{
+  "chosen_architecture": "uarch_19bit_64b_folded_range_cam_with_top1_bot1_alloc_and_fast_slow_tlb_split",
+  "storage_complexity_order": "20 * RAW_ENTRIES + 11 flops (c12=251, c24=491)",
+  "estimated_core_flops_c12": 251,
+  "estimated_core_flops_c24": 491,
+  "estimated_comb_gates_c24_range": [
+    5500,
+    7800
+  ],
+  "reused_common_modules": [
+    "uarch_dff",
+    "uarch_dffr"
+  ],
+  "clock_gating_and_power_strategy": "per-slot unreset 19-bit uarch_dff gated strictly by (ld_fire_grant_i & slot_oh), per-slot 1-bit uarch_dffr valid_q gated by (alloc_en | (valid_q & clear_mask_i)), and 10-bit a3 LPT PC uarch_dff gated strictly by any_haz_a2",
+  "cross_cacheline_and_page_split2_policy": "single-slot 19-bit {cross_cl, end_byte[5:0], start_byte[5:0], line_idx[5:0]} representation with 3-clause 6-bit (same-line, st_line+1, st_line-1) closed-interval comparison and conservative wildcard PA match when st_page_split2_i & ~st_tlb_hit_i",
+  "dual_load_allocation_and_lpt_policy": "same-cycle surviving_vld = valid_q & ~clear_mask_i bypass reuse with O(log N) parallel-prefix top1 (ld0) + bot1 (ld1) dual allocation, strict st0 > st1 hazard priority, and parallel prefix one-hot slot extraction before flat AOI PC muxing",
+  "fast_slow_late_tlb_split_policy": "precompute 3-clause 6-bit intra-page / cross-cacheline spatial overlap on 0.05ns early VIPT offsets so 0.45ns late st*_pa_page_i, st*_tlb_hit_i, and st*_older_mask_i traverse only a 12-bit XNOR equality, 1-gate hazard join, and O(log N) LPT prefix mux",
+  "identified_combinational_loop_hazards": [
+    "ld0/1_accept_o -> parent ld_fire_grant_o = (~ext_ld_stall_i) & (ld0_accept_o | ld1_accept_o) -> ld_fire_grant_i (never gate ld*_accept_o or ld*_slot_oh_o with ld_fire_grant_i to avoid cross-boundary SCC combinational loops)",
+    "parent raw_pa_flat_i / raw_pc_flat_i and core per-slot interval & LPT PC uarch_dff arrays have no reset and power up as 4-state 'bx (mask per-slot storage/tags with valid_q and mask lpt_train_pc_a3_o with lpt_train_vld_a3_q)"
+  ],
+  "predicted_critical_path": "late 0.45ns st0_tlb_hit_i / st0_pa_page_i / st0_older_mask_i -> 1-stage st0_hazard_mask_o join -> 5-stage parallel-prefix one-hot LPT arbiter -> 24-way flat AOI PC mux -> u_lpt_pc_a3_dff setup under 1.28ns (c12) / 1.52ns (c24) dual-scale clocks"
+}

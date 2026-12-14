@@ -1,0 +1,23 @@
+{
+  "chosen_architecture": "alt_24bit_fullpage_12b_range_cam_with_two_stage_prefix_alloc_and_bot1_lpt",
+  "storage_complexity_order": "25 * RAW_ENTRIES + 11 flops (c12=311, c24=611)",
+  "estimated_core_flops_c12": 311,
+  "estimated_core_flops_c24": 611,
+  "estimated_comb_gates_c24_range": [
+    6800,
+    9200
+  ],
+  "reused_common_modules": [
+    "uarch_dff",
+    "uarch_dffr"
+  ],
+  "clock_gating_and_power_strategy": "per-slot 24-bit unreset uarch_dff gated by alloc_en, per-slot 1-bit uarch_dffr valid_q gated by (alloc_en | (valid_q & clear_mask_i)), and activity-gated 10-bit a3 LPT PC uarch_dff",
+  "cross_cacheline_and_page_split2_policy": "unified 12-bit [start_12b .. end_12b] full-page interval overlap handling arbitrary 64B cacheline crossings in a single slot, with conservative PA wildcard when st_page_split2_i & ~st_tlb_hit_i",
+  "dual_load_allocation_and_lpt_policy": "same-cycle clear_mask_i reuse via cascaded first_free and masked second_free prefix trees, st0 > st1 priority, and highest-index bot1 one-hot LPT slot selection",
+  "fast_slow_late_tlb_split_policy": "evaluate 12-bit page-offset range comparators on 0.05ns early inputs ahead of 0.45ns late TLB PA, tlb_hit, and older_mask qualification",
+  "identified_combinational_loop_hazards": [
+    "ld0/1_accept_o -> parent ld_fire_grant_o -> ld_fire_grant_i combinational feedback arc (keep ld*_accept_o and ld*_slot_oh_o independent of ld_fire_grant_i)",
+    "unreset uarch_dff arrays in parent (raw_pa_flat_i, raw_pc_flat_i) and core (range_raw_q, lpt_pc_a3_q) require valid_q and lpt_vld_a3_q 4-state X-masking"
+  ],
+  "predicted_critical_path": "early 12-bit store end_12b adder & 12-bit magnitude comparators joining late 0.45ns TLB PA / older_mask -> bot1 prefix LPT mux -> lpt_pc_a3_q setup"
+}

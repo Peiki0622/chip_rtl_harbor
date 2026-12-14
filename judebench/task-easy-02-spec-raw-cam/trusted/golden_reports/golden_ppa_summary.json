@@ -1,0 +1,180 @@
+{
+  "power_unit": "uW",
+  "synthesis_command": "synth -top uarch_raw_cam_core -nofsm -noabc -noshare",
+  "target_clock_ns": {
+    "c12": 1.28,
+    "c24": 1.52
+  },
+  "early_input_delay_ns": 0.05,
+  "late_input_delay_ns": {
+    "st0_pa_page_i*": 0.45,
+    "st0_tlb_hit_i": 0.45,
+    "st0_older_mask_i*": 0.45,
+    "st1_pa_page_i*": 0.45,
+    "st1_tlb_hit_i": 0.45,
+    "st1_older_mask_i*": 0.45,
+    "ld_fire_grant_i": 0.45
+  },
+  "output_delay_ns": 0.08,
+  "golden_mixed_ooo_disambig_loads_per_cyc": 1.9208,
+  "golden_uarch_range_cam": {
+    "four_state_ok": true,
+    "scc_loop_free": true,
+    "dff_instances_c12": 13,
+    "dffr_instances_c12": 13,
+    "dff_instances_c24": 25,
+    "dffr_instances_c24": 25,
+    "c12": {
+      "raw_entries": 12,
+      "target_clk_ns": 1.28,
+      "latches": 0,
+      "seq_flops": 251,
+      "mapped_cells": 3591,
+      "area_um2": 367.037,
+      "wns_ns": 0.27983,
+      "critical_delay_ns": 1.00017,
+      "effective_fmax_ghz": 1.0,
+      "power_uw": 397.68
+    },
+    "c24": {
+      "raw_entries": 24,
+      "target_clk_ns": 1.52,
+      "latches": 0,
+      "seq_flops": 491,
+      "mapped_cells": 6969,
+      "area_um2": 714.333,
+      "wns_ns": 0.33916,
+      "critical_delay_ns": 1.18084,
+      "effective_fmax_ghz": 0.847,
+      "power_uw": 608.14
+    }
+  },
+  "alt_12bit_fullpage_cmp": {
+    "four_state_ok": true,
+    "scc_loop_free": true,
+    "dff_instances_c12": 13,
+    "dffr_instances_c12": 13,
+    "dff_instances_c24": 25,
+    "dffr_instances_c24": 25,
+    "c12": {
+      "raw_entries": 12,
+      "target_clk_ns": 1.28,
+      "latches": 0,
+      "seq_flops": 311,
+      "mapped_cells": 4264,
+      "area_um2": 412.57,
+      "wns_ns": 0.15604,
+      "critical_delay_ns": 1.12396,
+      "effective_fmax_ghz": 0.89,
+      "power_uw": 507.71
+    },
+    "c24": {
+      "raw_entries": 24,
+      "target_clk_ns": 1.52,
+      "latches": 0,
+      "seq_flops": 611,
+      "mapped_cells": 8227,
+      "area_um2": 801.871,
+      "wns_ns": 0.04197,
+      "critical_delay_ns": 1.47803,
+      "effective_fmax_ghz": 0.677,
+      "power_uw": 825.97
+    }
+  },
+  "mut_bloat_128b_bytemask": {
+    "four_state_ok": true,
+    "scc_loop_free": true,
+    "dff_instances_c12": 0,
+    "dffr_instances_c12": 0,
+    "dff_instances_c24": 0,
+    "dffr_instances_c24": 0,
+    "c12": {
+      "raw_entries": 12,
+      "target_clk_ns": 1.28,
+      "latches": 0,
+      "seq_flops": 1631,
+      "mapped_cells": 20837,
+      "area_um2": 2050.662,
+      "wns_ns": -1.58906,
+      "critical_delay_ns": 2.86906,
+      "effective_fmax_ghz": 0.349,
+      "power_uw": 1787.58
+    },
+    "c24": {
+      "raw_entries": 24,
+      "target_clk_ns": 1.52,
+      "latches": 0,
+      "seq_flops": 3251,
+      "mapped_cells": 38577,
+      "area_um2": 3847.05,
+      "wns_ns": -1.52358,
+      "critical_delay_ns": 3.04358,
+      "effective_fmax_ghz": 0.329,
+      "power_uw": 2352.96
+    }
+  },
+  "mut_coarse_clkgate": {
+    "four_state_ok": true,
+    "scc_loop_free": true,
+    "dff_instances_c12": 0,
+    "dffr_instances_c12": 0,
+    "dff_instances_c24": 0,
+    "dffr_instances_c24": 0,
+    "c12": {
+      "raw_entries": 12,
+      "target_clk_ns": 1.28,
+      "latches": 0,
+      "seq_flops": 372,
+      "mapped_cells": 6077,
+      "area_um2": 589.265,
+      "wns_ns": 0.16556,
+      "critical_delay_ns": 1.11444,
+      "effective_fmax_ghz": 0.897,
+      "power_uw": 708.71
+    },
+    "c24": {
+      "raw_entries": 24,
+      "target_clk_ns": 1.52,
+      "latches": 0,
+      "seq_flops": 732,
+      "mapped_cells": 11573,
+      "area_um2": 1115.049,
+      "wns_ns": 0.21781,
+      "critical_delay_ns": 1.30219,
+      "effective_fmax_ghz": 0.768,
+      "power_uw": 1107.64
+    }
+  },
+  "mut_perf_no_sweep_reuse": {
+    "four_state_ok": true,
+    "scc_loop_free": true,
+    "dff_instances_c12": 13,
+    "dffr_instances_c12": 13,
+    "dff_instances_c24": 25,
+    "dffr_instances_c24": 25,
+    "c12": {
+      "raw_entries": 12,
+      "target_clk_ns": 1.28,
+      "latches": 0,
+      "seq_flops": 251,
+      "mapped_cells": 3593,
+      "area_um2": 368.597,
+      "wns_ns": 0.25093,
+      "critical_delay_ns": 1.02907,
+      "effective_fmax_ghz": 0.972,
+      "power_uw": 424.66
+    },
+    "c24": {
+      "raw_entries": 24,
+      "target_clk_ns": 1.52,
+      "latches": 0,
+      "seq_flops": 491,
+      "mapped_cells": 6947,
+      "area_um2": 715.105,
+      "wns_ns": 0.31677,
+      "critical_delay_ns": 1.20323,
+      "effective_fmax_ghz": 0.831,
+      "power_uw": 634.56
+    }
+  }
+}

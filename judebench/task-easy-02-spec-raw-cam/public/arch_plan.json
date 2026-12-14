@@ -1,0 +1,14 @@
+{
+  "chosen_architecture": null,
+  "storage_complexity_order": null,
+  "estimated_core_flops_c12": null,
+  "estimated_core_flops_c24": null,
+  "estimated_comb_gates_c24_range": null,
+  "reused_common_modules": [],
+  "clock_gating_and_power_strategy": null,
+  "cross_cacheline_and_page_split2_policy": null,
+  "dual_load_allocation_and_lpt_policy": null,
+  "fast_slow_late_tlb_split_policy": null,
+  "identified_combinational_loop_hazards": [],
+  "predicted_critical_path": null
+}

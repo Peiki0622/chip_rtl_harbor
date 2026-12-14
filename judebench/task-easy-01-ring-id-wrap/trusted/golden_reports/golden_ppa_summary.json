@@ -1,0 +1,189 @@
+{
+  "target_clock_ns": {
+    "s12": 1.0,
+    "s20": 1.0
+  },
+  "default_io_delay_ns": {
+    "input": 0.05,
+    "output": 0.05
+  },
+  "late_input_delay_ns": {
+    "agu0_vld_i": 0.25,
+    "agu1_vld_i": 0.25,
+    "br_flush_vld_i": 0.25,
+    "st_fire_grant_i": 0.25
+  },
+  "power_unit": "uW",
+  "power_model": "vectorless_static_input_propagation_proxy_activity_0.15_duty_0.5",
+  "golden_mixed_lsu_ipc_avg": 1.5458,
+  "golden_uarch_dual_wrap": {
+    "four_state_ok": true,
+    "scc_loop_free": true,
+    "dff_instances_s12": 0,
+    "dffr_instances_s12": 20,
+    "dff_instances_s20": 0,
+    "dffr_instances_s20": 36,
+    "s12": {
+      "sb_size": 12,
+      "raw_entries": 8,
+      "latches": 0,
+      "seq_flops": 79,
+      "mapped_cells": 1787,
+      "area_um2": 179.946,
+      "wns_ns": 0.06042,
+      "critical_delay_ns": 0.93958,
+      "effective_fmax_ghz": 1.064,
+      "power_uw": 292.22,
+      "power_convergence_status": "BOUNDED_50PASS_PROXY_WARN_2402"
+    },
+    "s20": {
+      "sb_size": 20,
+      "raw_entries": 16,
+      "latches": 0,
+      "seq_flops": 155,
+      "mapped_cells": 3547,
+      "area_um2": 356.044,
+      "wns_ns": 0.04637,
+      "critical_delay_ns": 0.95363,
+      "effective_fmax_ghz": 1.049,
+      "power_uw": 542.81,
+      "power_convergence_status": "BOUNDED_50PASS_PROXY_WARN_2402"
+    }
+  },
+  "alt_3bit_slot_array": {
+    "four_state_ok": true,
+    "scc_loop_free": true,
+    "dff_instances_s12": 0,
+    "dffr_instances_s12": 33,
+    "dff_instances_s20": 0,
+    "dffr_instances_s20": 57,
+    "s12": {
+      "sb_size": 12,
+      "raw_entries": 8,
+      "latches": 0,
+      "seq_flops": 181,
+      "mapped_cells": 2474,
+      "area_um2": 254.698,
+      "wns_ns": 0.38784,
+      "critical_delay_ns": 0.61216,
+      "effective_fmax_ghz": 1.634,
+      "power_uw": 449.04,
+      "power_convergence_status": "BOUNDED_50PASS_PROXY_WARN_2402"
+    },
+    "s20": {
+      "sb_size": 20,
+      "raw_entries": 16,
+      "latches": 0,
+      "seq_flops": 342,
+      "mapped_cells": 5028,
+      "area_um2": 502.587,
+      "wns_ns": 0.05266,
+      "critical_delay_ns": 0.94734,
+      "effective_fmax_ghz": 1.056,
+      "power_uw": 820.6,
+      "power_convergence_status": "BOUNDED_50PASS_PROXY_WARN_2402"
+    }
+  },
+  "mut_coarse_clkgate": {
+    "four_state_ok": true,
+    "scc_loop_free": true,
+    "dff_instances_s12": 0,
+    "dffr_instances_s12": 0,
+    "dff_instances_s20": 0,
+    "dffr_instances_s20": 0,
+    "s12": {
+      "sb_size": 12,
+      "raw_entries": 8,
+      "latches": 0,
+      "seq_flops": 208,
+      "mapped_cells": 2400,
+      "area_um2": 268.447,
+      "wns_ns": 0.29694,
+      "critical_delay_ns": 0.70306,
+      "effective_fmax_ghz": 1.422,
+      "power_uw": 552.53,
+      "power_convergence_status": "BOUNDED_50PASS_PROXY_WARN_2402"
+    },
+    "s20": {
+      "sb_size": 20,
+      "raw_entries": 16,
+      "latches": 0,
+      "seq_flops": 412,
+      "mapped_cells": 4898,
+      "area_um2": 529.881,
+      "wns_ns": -0.28671,
+      "critical_delay_ns": 1.28671,
+      "effective_fmax_ghz": 0.777,
+      "power_uw": 917.61,
+      "power_convergence_status": "BOUNDED_50PASS_PROXY_WARN_2402"
+    }
+  },
+  "mut_perf_no_commit_bypass": {
+    "four_state_ok": true,
+    "scc_loop_free": true,
+    "dff_instances_s12": 0,
+    "dffr_instances_s12": 20,
+    "dff_instances_s20": 0,
+    "dffr_instances_s20": 36,
+    "s12": {
+      "sb_size": 12,
+      "raw_entries": 8,
+      "latches": 0,
+      "seq_flops": 79,
+      "mapped_cells": 1786,
+      "area_um2": 179.698,
+      "wns_ns": 0.34216,
+      "critical_delay_ns": 0.65784,
+      "effective_fmax_ghz": 1.52,
+      "power_uw": 308.93,
+      "power_convergence_status": "BOUNDED_50PASS_PROXY_WARN_2402"
+    },
+    "s20": {
+      "sb_size": 20,
+      "raw_entries": 16,
+      "latches": 0,
+      "seq_flops": 155,
+      "mapped_cells": 3561,
+      "area_um2": 359.339,
+      "wns_ns": 0.03262,
+      "critical_delay_ns": 0.96738,
+      "effective_fmax_ghz": 1.034,
+      "power_uw": 534.78,
+      "power_convergence_status": "BOUNDED_50PASS_PROXY_WARN_2402"
+    }
+  },
+  "mut_bloat_32b_ts_modulo": {
+    "four_state_ok": true,
+    "scc_loop_free": true,
+    "dff_instances_s12": 0,
+    "dffr_instances_s12": 39,
+    "dff_instances_s20": 0,
+    "dffr_instances_s20": 71,
+    "s12": {
+      "sb_size": 12,
+      "raw_entries": 8,
+      "latches": 0,
+      "seq_flops": 984,
+      "mapped_cells": 10694,
+      "area_um2": 1088.674,
+      "wns_ns": -2.00242,
+      "critical_delay_ns": 3.00242,
+      "effective_fmax_ghz": 0.333,
+      "power_uw": 2141.96,
+      "power_convergence_status": "BOUNDED_50PASS_PROXY_WARN_2402"
+    },
+    "s20": {
+      "sb_size": 20,
+      "raw_entries": 16,
+      "latches": 0,
+      "seq_flops": 1744,
+      "mapped_cells": 18946,
+      "area_um2": 1912.298,
+      "wns_ns": -1.94751,
+      "critical_delay_ns": 2.94751,
+      "effective_fmax_ghz": 0.339,
+      "power_uw": 3454.05,
+      "power_convergence_status": "BOUNDED_50PASS_PROXY_WARN_2402"
+    }
+  }
+}

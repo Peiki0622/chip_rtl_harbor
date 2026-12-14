@@ -1,0 +1,20 @@
+{
+  "chosen_architecture": "reset_heavy_ungated_29bit_slot_array_with_free_running_lpt_pc",
+  "storage_complexity_order": "30 * RAW_ENTRIES + 12 flops (c12=372, c24=732)",
+  "estimated_core_flops_c12": 372,
+  "estimated_core_flops_c24": 732,
+  "estimated_comb_gates_c24_range": [
+    9500,
+    13000
+  ],
+  "reused_common_modules": [],
+  "clock_gating_and_power_strategy": "raw async-reset always_ff registers across all slots and LPT PC without uarch_dff/uarch_dffr clock-gating",
+  "cross_cacheline_and_page_split2_policy": "12-bit start/end range comparison across 64B cachelines with conservative wildcard match on st_page_split2_i & ~st_tlb_hit_i",
+  "dual_load_allocation_and_lpt_policy": "parallel-prefix top1 + bot1 dual allocation with same-cycle clear_mask_i reuse and st0 > st1 one-hot LPT PC arbitration",
+  "fast_slow_late_tlb_split_policy": "early 0.05ns 12-bit offset comparison joined with late 0.45ns TLB PA / tlb_hit / older_mask",
+  "identified_combinational_loop_hazards": [
+    "ld0/1_accept_o -> parent ld_fire_grant_o -> ld_fire_grant_i combinational feedback loop avoided",
+    "parent unreset uarch_dff raw_pa_flat_i / raw_pc_flat_i masked with valid_q for 4-state X-safety"
+  ],
+  "predicted_critical_path": "early 12-bit store end adder & comparator joining late 0.45ns TLB PA -> parallel prefix LPT mux -> lpt_pc_a3_q setup"
+}

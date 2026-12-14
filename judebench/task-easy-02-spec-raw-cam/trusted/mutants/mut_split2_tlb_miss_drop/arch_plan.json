@@ -1,0 +1,23 @@
+{
+  "chosen_architecture": "19bit_interval_cam_dropping_page_split2_tlb_miss_wildcard",
+  "storage_complexity_order": "20 * RAW_ENTRIES + 11 flops (c12=251, c24=491)",
+  "estimated_core_flops_c12": 251,
+  "estimated_core_flops_c24": 491,
+  "estimated_comb_gates_c24_range": [
+    5400,
+    7700
+  ],
+  "reused_common_modules": [
+    "uarch_dff",
+    "uarch_dffr"
+  ],
+  "clock_gating_and_power_strategy": "per-slot 19-bit unreset uarch_dff gated by alloc_en, per-slot 1-bit uarch_dffr valid_q, and activity-gated a3 LPT PC uarch_dff",
+  "cross_cacheline_and_page_split2_policy": "3-clause 6-bit cross-cacheline interval overlap without conservative PA wildcard on st_page_split2_i & ~st_tlb_hit_i",
+  "dual_load_allocation_and_lpt_policy": "same-cycle clear_mask_i reuse with top1 + bot1 dual allocation and st0 > st1 one-hot LPT PC arbitration",
+  "fast_slow_late_tlb_split_policy": "early 0.05ns 3-clause 6-bit spatial overlap split ahead of late 0.45ns TLB PA / tlb_hit / older_mask join",
+  "identified_combinational_loop_hazards": [
+    "ld0/1_accept_o -> parent ld_fire_grant_o -> ld_fire_grant_i combinational feedback loop avoided",
+    "unreset uarch_dff arrays masked with valid_q and lpt_vld_a3_q for 4-state X-isolation"
+  ],
+  "predicted_critical_path": "late 0.45ns TLB PA / tlb_hit / older_mask -> hazard join -> parallel-prefix LPT arbiter -> flat AOI PC mux -> lpt_pc_a3_q"
+}
